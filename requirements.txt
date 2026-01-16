@@ -1,6 +1,7 @@
 mujoco >= 3.0.0
 
 torch
+torchvision
 
 numpy
 pandas

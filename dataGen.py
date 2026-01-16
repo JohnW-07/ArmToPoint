@@ -3,9 +3,8 @@ import numpy as np
 import cv2
 import pandas as pd
 import os
-from PIL import Image # Capital 'I' is critical
+from PIL import Image
 
-# --- 1. SETUP SIMULATION ---
 xml = """
 <mujoco>
   <worldbody>
@@ -30,40 +29,39 @@ data = mujoco.MjData(model)
 renderer = mujoco.Renderer(model, height=480, width=640)
 
 def get_image_and_target():
-    # Move ball to new random pos
+    # randomize ball location
     new_x = np.random.uniform(-0.5, 0.5)
     new_y = np.random.uniform(-0.5, 0.5)
     
     data.qpos[0] = new_x
     data.qpos[1] = new_y
     
-    # Step physics
+    # step physics
     mujoco.mj_forward(model, data)
     
-    # Render
+    # render
     renderer.update_scene(data, camera="eye")
     img = renderer.render()
     
-    # Return image and [x, y, z]
+    # return image and [x, y, z]
     return img, np.array([new_x, new_y, 0.2])
 
-# --- 2. GENERATE DATA ---
+#data gen
 if __name__ == "__main__":
-    # Create folders if they don't exist
+    # create folder if it doesnt exist
     os.makedirs("dataset/images", exist_ok=True)
     
     records = []
-    print("🚀 Starting Data Generation...")
+    print("starting data gen...")
 
     for i in range(1000):
-        # Call the function defined above
         img_array, pos = get_image_and_target()
         
-        # Save Image
+        # save image
         filename = f"img_{i:04d}.png"
         Image.fromarray(img_array).save(f"dataset/images/{filename}")
         
-        # Log Data
+        # log data
         records.append({
             "filename": filename, 
             "x": pos[0], 
@@ -72,9 +70,9 @@ if __name__ == "__main__":
         })
         
         if i % 100 == 0:
-            print(f"Generated {i} samples...")
+            print(f"generated {i} samples...")
 
-    # Save CSV
+    # saving csv
     df = pd.DataFrame(records)
     df.to_csv("dataset/labels.csv", index=False)
-    print("✅ DONE. Dataset saved in 'dataset/' folder.")
+    print("data gen complete: saved to 'dataset/' folder.")

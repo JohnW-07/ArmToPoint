@@ -21,7 +21,7 @@ xml = """
 </mujoco>
 """
 
-# Import mjc model from xml + setup renderer
+# import mjc model from xml + setup renderer
 model = mujoco.MjModel.from_xml_string(xml)
 data = mujoco.MjData(model)
 renderer = mujoco.Renderer(model, height=480, width=640)
@@ -41,13 +41,13 @@ def get_image_and_target():
     renderer.update_scene(data, camera="eye")
     img = renderer.render()
 
-    # Output image and coords (MUST BE A LIST inside the array)
-    # Added 0.2 (Z-height) back so your Neural Net doesn't break later
+    # Output image and coords
+    # Added 0.2 to z height so nn doesnt break later
     return img, np.array([new_x, new_y, 0.2]) 
 
 img, target = get_image_and_target()
 
-# Fixed "waitKey" capitalization
+#show img
 cv2.imshow("View", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
 cv2.waitKey(0) 
 
