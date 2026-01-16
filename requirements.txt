@@ -1,0 +1,11 @@
+mujoco >= 3.0.0
+
+torch
+
+numpy
+pandas
+
+opencv-python
+Pillow
+
+matplotlib
