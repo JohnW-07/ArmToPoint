@@ -74,10 +74,13 @@ y_joint_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "slider_y")
 dof_x = model.jnt_dofadr[x_joint_id]
 dof_y = model.jnt_dofadr[y_joint_id]
 
-print(f"Ccntroller ready. witing to qvel indices: X={dof_x}, Y={dof_y}")
+print(f"Controller ready. Writing to qvel indices: X={dof_x}, Y={dof_y}")
 
 # main animation + control loop
 step = 0
+data.qpos[0] = target_x_actual = np.random.uniform(-0.5, 0.5)
+data.qpos[1] = target_y_actual = np.random.uniform(-0.5, 0.5)
+
 while True:
     step += 1
     
@@ -100,8 +103,9 @@ while True:
     error_y = target_y - hand_y
     
     # apply velocities to hand
-    data.qvel[dof_x] = error_x * 3.0
-    data.qvel[dof_y] = error_y * 3.0
+    speed = 12
+    data.qvel[dof_x] = error_x * speed
+    data.qvel[dof_y] = error_y * speed
     
     mujoco.mj_step(model, data)
     
@@ -109,14 +113,15 @@ while True:
     frame = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
     cv2.putText(frame, f"Hand: {hand_x:.2f}, {hand_y:.2f}", (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
     cv2.putText(frame, f"Pred: {target_x:.2f}, {target_y:.2f}", (10, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
+    cv2.putText(frame, f"actual_diff: {target_x_actual - target_x:.2f}, {target_y_actual - target_y:.2f}", (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
     cv2.imshow("Robot View", frame)
     
     # randomly teleport ball and hand every 200 steps
     if step % 200 == 0:
         # move ball
-        data.qpos[0] = np.random.uniform(-0.5, 0.5)
-        data.qpos[1] = np.random.uniform(-0.5, 0.5)
-        # reset vall vel
+        data.qpos[0] = target_x_actual = np.random.uniform(-0.5, 0.5)
+        data.qpos[1] = target_y_actual = np.random.uniform(-0.5, 0.5)
+        # reset ball vel
         data.qvel[0:6] = 0 
         
         # reset hand to center

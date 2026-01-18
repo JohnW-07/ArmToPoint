@@ -5,6 +5,14 @@ import pandas as pd
 import os
 from PIL import Image
 
+PARAMETERS = 2000 #2000 good baseline
+
+
+
+#test removing -> make ball rigid   
+# <joint type="free"/>
+
+
 xml = """
 <mujoco>
   <worldbody>
@@ -54,7 +62,7 @@ if __name__ == "__main__":
     records = []
     print("starting data gen...")
 
-    for i in range(1000):
+    for i in range(PARAMETERS):
         img_array, pos = get_image_and_target()
         
         # save image

@@ -11,7 +11,7 @@ import numpy as np
 #base config
 BATCH_SIZE = 32
 LEARNING_RATE = 0.001
-EPOCHS = 20
+EPOCHS = 30 #adjusted from 20
 DATA_CSV = "dataset/labels.csv"
 IMG_DIR = "dataset/images"
 
